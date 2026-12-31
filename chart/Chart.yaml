@@ -1,0 +1,30 @@
+apiVersion: v2
+name: cache
+description: "A small in-memory cache for the applications of one namespace: Valkey (Redis protocol) behind a ClusterIP Service, in three sizes."
+type: application
+version: CHART_VERSION
+appVersion: CHART_VERSION
+home: https://github.com/krateo-blueprints/cache-blueprint
+icon: https://raw.githubusercontent.com/krateoplatformops/krateo/main/docs/media/logo.svg
+keywords:
+  - cache
+  - valkey
+  - redis
+  - blueprint
+sources:
+  - https://github.com/krateo-blueprints/cache-blueprint
+annotations:
+  # The repository that builds this chart: the chart is named after what it provisions, not after the repository.
+  krateo.io/source-repo: https://github.com/krateo-blueprints/cache-blueprint
+  # An outcome (PUBLISHING.md rule 17): a running cache from its install form alone, with nothing to install first.
+  krateo.io/kind: outcome
+  krateo.io/display-name: "Cache"
+  krateo.io/category: environment
+  krateo.io/maturity: alpha
+  krateo.io/runs-on: any-cluster
+  krateo.io/creates: |-
+    1 apps/Deployment
+    1 core/Service
+  # The one image the chart runs, by digest (valkey 9.2.2-alpine, public on Amazon ECR Public).
+  krateo.io/images: |-
+    public.ecr.aws/valkey/valkey@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c

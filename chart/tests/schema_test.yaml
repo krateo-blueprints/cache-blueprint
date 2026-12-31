@@ -1,0 +1,23 @@
+suite: what the form refuses
+templates: [templates/deployment.yaml]
+tests:
+  - it: accepts the defaults and a composition's global
+    set: {global: {compositionId: abc}}
+    asserts:
+      - equal: {path: 'spec.template.metadata.labels["krateo.io/composition-id"]', value: abc}
+  - it: refuses an unknown size
+    set: {size: huge}
+    asserts:
+      - failedTemplate: {errorPattern: "size"}
+  - it: refuses an unknown field
+    set: {replicas: 3}
+    asserts:
+      - failedTemplate: {errorPattern: "replicas"}
+  - it: refuses an image tag
+    set: {image: {digest: latest}}
+    asserts:
+      - failedTemplate: {errorPattern: "digest"}
+  - it: refuses a Secret name that is no object name
+    set: {passwordSecret: "My Password!"}
+    asserts:
+      - failedTemplate: {errorPattern: "passwordSecret"}

@@ -1,0 +1,44 @@
+suite: what is rendered
+templates: [templates/deployment.yaml, templates/service.yaml]
+release: {name: cache}
+tests:
+  - it: renders one Deployment and one Service, in the release namespace
+    asserts:
+      - hasDocuments: {count: 1}
+      - notExists: {path: metadata.namespace}
+      - equal: {path: metadata.name, value: cache}
+  - it: runs the pinned image
+    template: templates/deployment.yaml
+    asserts:
+      - equal: {path: "spec.template.spec.containers[0].image", value: "public.ecr.aws/valkey/valkey@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c"}
+  - it: small by default, the data limit below the container's memory
+    template: templates/deployment.yaml
+    asserts:
+      - matchRegex: {path: "spec.template.spec.containers[0].command[2]", pattern: "--maxmemory 64mb --maxmemory-policy allkeys-lru"}
+      - equal: {path: "spec.template.spec.containers[0].resources.limits.memory", value: 128Mi}
+  - it: large
+    set: {size: large}
+    template: templates/deployment.yaml
+    asserts:
+      - matchRegex: {path: "spec.template.spec.containers[0].command[2]", pattern: "--maxmemory 1024mb"}
+      - equal: {path: "spec.template.spec.containers[0].resources.limits.memory", value: 1408Mi}
+  - it: never two caches behind one address
+    template: templates/deployment.yaml
+    asserts:
+      - equal: {path: spec.replicas, value: 1}
+      - equal: {path: spec.strategy.type, value: Recreate}
+  - it: the password comes from the named Secret and is not in the arguments
+    set: {passwordSecret: my-secret}
+    template: templates/deployment.yaml
+    asserts:
+      - equal: {path: "spec.template.spec.containers[0].env[0].valueFrom.secretKeyRef", value: {name: my-secret, key: password}}
+      - notExists: {path: "spec.template.spec.containers[0].args"}
+  - it: no password, no environment
+    template: templates/deployment.yaml
+    asserts:
+      - notExists: {path: "spec.template.spec.containers[0].env"}
+  - it: the Service points at the cache's port
+    template: templates/service.yaml
+    asserts:
+      - equal: {path: spec.type, value: ClusterIP}
+      - equal: {path: "spec.ports[0].port", value: 6379}
