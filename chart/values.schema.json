@@ -26,26 +26,6 @@
       "pattern": "^([a-z0-9]([-a-z0-9.]*[a-z0-9])?)?$",
       "default": "",
       "description": "Name of an existing Secret in the same namespace whose key password clients must present. Empty: every application that can reach the Service can use the cache. Never the password itself."
-    },
-    "image": {
-      "type": "object",
-      "additionalProperties": false,
-      "description": "The container image, pinned by digest.",
-      "properties": {
-        "repository": {
-          "type": "string",
-          "minLength": 1,
-          "pattern": "^[a-z0-9]([-a-z0-9._:/]*[a-z0-9])?$",
-          "default": "public.ecr.aws/valkey/valkey",
-          "description": "Image repository, without a tag or digest."
-        },
-        "digest": {
-          "type": "string",
-          "pattern": "^sha256:[a-f0-9]{64}$",
-          "default": "sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c",
-          "description": "Image digest (sha256:...). A tag is not accepted."
-        }
-      }
     }
   }
 }

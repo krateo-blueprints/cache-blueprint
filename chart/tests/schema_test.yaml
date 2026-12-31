@@ -13,10 +13,10 @@ tests:
     set: {replicas: 3}
     asserts:
       - failedTemplate: {errorPattern: "replicas"}
-  - it: refuses an image tag
-    set: {image: {digest: latest}}
+  - it: refuses another image
+    set: {image: {repository: example.org/other}}
     asserts:
-      - failedTemplate: {errorPattern: "digest"}
+      - failedTemplate: {errorPattern: "image"}
   - it: refuses a Secret name that is no object name
     set: {passwordSecret: "My Password!"}
     asserts:

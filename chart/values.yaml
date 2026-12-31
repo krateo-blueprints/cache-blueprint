@@ -4,11 +4,6 @@ size: small
 # The name of a Secret in the same namespace whose key `password` clients must present. Empty: no password.
 passwordSecret: ""
 
-# The container image, by digest.
-image:
-  repository: public.ecr.aws/valkey/valkey
-  digest: sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c
-
 # Injected by Krateo for every composition, which replaces these defaults. Do not set it by hand.
 global:
   compositionId: ""

@@ -2,4 +2,4 @@
 
 A small in-memory cache (Valkey) for one namespace. Published to oci://ghcr.io/krateo-blueprints/charts/cache on the blueprints channel.
 Renders a Deployment and a ClusterIP Service in the release namespace; no Secret, no volume, no cluster-scoped object.
-values.schema.json is closed; the image is given by sha256 digest. The version is the release tag; the kind is Cache.
+values.schema.json is closed; the image is fixed in the template by sha256 digest. The version is the release tag; the kind is Cache.

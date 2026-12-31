@@ -29,7 +29,8 @@ spec:
           type: RuntimeDefault
       containers:
         - name: cache
-          image: {{ printf "%s@%s" .Values.image.repository .Values.image.digest | quote }}
+          # Valkey 9.2.2 (alpine). Not a value: who orders a cache gets this program and no other.
+          image: "public.ecr.aws/valkey/valkey@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c"
           imagePullPolicy: IfNotPresent
           # The password goes through a file only this container has, never through the arguments.
           command:

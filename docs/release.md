@@ -35,6 +35,5 @@ A manual run (`workflow_dispatch`) is a dry run by default and needs `chart_vers
 
 ## Changing the image
 
-Change `image.digest` in `values.yaml`, the schema default, the digest in `Chart.yaml`'s `krateo.io/images`, and
-the expected value in `chart/tests/render_test.yaml`. The `lint` workflow refuses an image that is not listed in
-`krateo.io/images`, and a schema default that `values.yaml` does not apply.
+Change the image in `chart/templates/deployment.yaml`, in `Chart.yaml`'s `krateo.io/images` and the expected value in
+`chart/tests/render_test.yaml`. The `lint` workflow refuses an image that is not listed in `krateo.io/images`.

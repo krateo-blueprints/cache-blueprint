@@ -14,8 +14,9 @@ timestamp: 2026-12-31T00:00:00+00:00
 |---|---|---|
 | `size` | `small` | `small` (64 MiB of data), `medium` (256 MiB), `large` (1 GiB) |
 | `passwordSecret` | empty | name of a Secret in the same namespace with the key `password`; the password may not contain a double quote or a backslash |
-| `image.repository`, `image.digest` | Valkey 9.2.2 (alpine), by digest | a tag is refused |
 | `global` | - | injected by Krateo |
+
+The image isn't a value: the chart always runs the Valkey it was released with (9.2.2, alpine), by digest.
 
 Without a password, every application that can reach the Service can read and change what is in the cache. Set one if other people's
 applications can reach the namespace.
