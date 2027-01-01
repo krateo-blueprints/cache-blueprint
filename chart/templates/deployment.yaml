@@ -1,0 +1,86 @@
+{{- $size := include "cache.size" . | fromJson -}}
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "cache.name" . }}
+  labels:
+    {{- include "cache.labels" . | nindent 4 }}
+spec:
+  replicas: 1
+  # One cache at a time: two would hold different data behind one address.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "cache.selectorLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "cache.selectorLabels" . | nindent 8 }}
+        # The composition's UID (global.compositionId, injected by Krateo). Not part of the selector.
+        krateo.io/composition-id: {{ .Values.global.compositionId | default "" | quote }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: cache
+          # Valkey 9.2.2 (alpine). Not a value: who orders a cache gets this program and no other.
+          image: "public.ecr.aws/valkey/valkey@sha256:63acba13b60aa26caba528dd1db935fc635607daf043cd49f76162187059784c"
+          imagePullPolicy: IfNotPresent
+          # The password goes through a file only this container has, never through the arguments.
+          command:
+            - sh
+            - -c
+            - |
+              set -eu
+              umask 077
+              : > /tmp/cache.conf
+              case "${REDISCLI_AUTH:-}" in *'"'*|*'\'*) echo "the password may not contain a double quote or a backslash" >&2; exit 1;; esac
+              if [ -n "${REDISCLI_AUTH:-}" ]; then printf 'requirepass "%s"\n' "$REDISCLI_AUTH" > /tmp/cache.conf; else echo 'protected-mode no' > /tmp/cache.conf; fi
+              exec valkey-server /tmp/cache.conf --dir /tmp --save '' --appendonly no --maxmemory {{ $size.data }}mb --maxmemory-policy allkeys-lru
+          {{- with .Values.passwordSecret }}
+          env:
+            - name: REDISCLI_AUTH
+              valueFrom:
+                secretKeyRef:
+                  name: {{ . | quote }}
+                  key: password
+          {{- end }}
+          ports:
+            - name: cache
+              containerPort: 6379
+              protocol: TCP
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop:
+                - ALL
+          livenessProbe:
+            tcpSocket:
+              port: cache
+            periodSeconds: 10
+          readinessProbe:
+            exec:
+              command: [sh, -c, 'test "$(valkey-cli ping)" = PONG']
+            periodSeconds: 5
+            timeoutSeconds: 3
+          resources:
+            requests:
+              cpu: {{ $size.cpu }}
+              memory: {{ $size.memory }}Mi
+            limits:
+              cpu: 500m
+              memory: {{ $size.memory }}Mi
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 16Mi

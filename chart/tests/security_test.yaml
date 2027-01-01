@@ -1,0 +1,13 @@
+suite: security context
+templates: [templates/deployment.yaml]
+tests:
+  - it: a fixed non-root user, the default seccomp profile, no service account token
+    asserts:
+      - equal: {path: spec.template.spec.securityContext.runAsNonRoot, value: true}
+      - equal: {path: spec.template.spec.securityContext.runAsUser, value: 999}
+      - equal: {path: spec.template.spec.securityContext.seccompProfile.type, value: RuntimeDefault}
+      - equal: {path: spec.template.spec.automountServiceAccountToken, value: false}
+  - it: no capability, no privilege escalation, a read-only root filesystem
+    asserts:
+      - equal: {path: "spec.template.spec.containers[0].securityContext", value: {allowPrivilegeEscalation: false, readOnlyRootFilesystem: true, capabilities: {drop: [ALL]}}}
+      - notExists: {path: spec.template.spec.hostNetwork}

@@ -1,0 +1,9 @@
+# How much memory the cache may use: small 64 MiB, medium 256 MiB, large 1 GiB.
+size: small
+
+# The name of a Secret in the same namespace whose key `password` clients must present. Empty: no password.
+passwordSecret: ""
+
+# Injected by Krateo for every composition, which replaces these defaults. Do not set it by hand.
+global:
+  compositionId: ""
